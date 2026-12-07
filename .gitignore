@@ -1,0 +1,19 @@
+# Video/data eksperimen berukuran besar tidak disimpan langsung di Git.
+# Cantumkan tautan yang dapat diakses di README.md atau laporan.md.
+data/videos/*
+!data/videos/.gitkeep
+
+# Frame hasil ekstraksi dapat dibuat ulang dari video chessboard.
+data/calibration/left/*
+data/calibration/right/*
+!data/calibration/left/.gitkeep
+!data/calibration/right/.gitkeep
+
+# Hasil pengukuran dan kalibrasi bersifat spesifik untuk data lokal.
+outputs/*
+!outputs/.gitkeep
+calibration.npz
+__pycache__/
+*.py[cod]
+.venv/
+venv/
