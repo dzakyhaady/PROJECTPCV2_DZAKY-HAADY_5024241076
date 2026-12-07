@@ -1,114 +1,54 @@
-## Identitas, repository dan menu utama
+# Proyek 2 - Pengukuran Subjek dan Objek dengan Stereo Camera
 
-Nama: Dzaky Haady. NRP: 5024241076.
+Nama: Dzaky Haady. NRP: 5024241076. Mata kuliah: Pengolahan Citra dan Video.
 
 Repository: https://github.com/dzakyhaady/PROJECTPCV2_DZAKY-HAADY_5024241076
 
-Jalankan dari folder yang memuat main.py:
+Status: kode persiapan tersedia. Kalibrasi sendiri, video asli, bukti rectification dan evaluasi nyata belum dilengkapi. Deadline pada instruksi awal: 13 Desember 2026, 23.59 WIB.
+
+## Cara menjalankan
+Buka terminal di folder yang memuat main.py. Jalankan:
 
 ```powershell
 py -m pip install -r requirements.txt
 py main.py
 ```
 
-Menu membantu merekam, mengekstrak gambar, mengkalibrasi, mengukur, dan mengevaluasi. Pengukuran masih berbantuan klik. Rekaman asli: **belum tersedia**. Hasil evaluasi nyata: **belum tersedia**. Lihat [pemeriksaan repository](docs/REVIEW_REPOSITORY.md) dan [panduan laboratorium](MULAI_DI_LAB.md).
+Anda hanya perlu membuka main.py melalui perintah tersebut. Skrip di src dan tools dipanggil otomatis oleh menu.
 
-Evaluasi: isi data/evaluation.csv dengan kolom label,manual_cm,program_cm, lalu jalankan py evaluate.py data/evaluation.csv. Hasil dibuat di results/evaluation.md.
+| Menu | Tindakan |
+|---|---|
+| 1 | Buka dua perangkat kamera; S menyimpan pasangan chessboard, Q selesai |
+| 2 | Kalibrasi dari folder sesi menu 1; masukkan sudut dalam dan sisi kotak nyata |
+| 3 | Rekam subjek ke folder sesi baru; R mulai, Q selesai |
+| 4 | Rectification, disparity, jarak, dan pengukuran pada video |
+| 5 | Evaluasi pasangan ukuran manual dan hasil program |
+| 6 | Alat tambahan untuk satu perangkat SBS atau ekstraksi video |
 
-# Proyek 2 — Pengukuran Subjek dan Objek dengan Stereo Camera
+Urutan utama: menu 1, 2, 3, 4, 5. Folder sesi awal yang disarankan adalah data/sessions/papan01 dan data/sessions/subjek01. Jika sudah ada, gunakan nama baru dan sesuaikan masukan menu berikutnya.
 
-**Mata kuliah:** Pengolahan Citra dan Video  
-**Status:** kerangka program tersedia; pengambilan data, pengujian dengan kamera laboratorium, dan hasil evaluasi belum diisi.
+## Struktur
+| Lokasi | Isi |
+|---|---|
+| main.py | Menu yang digunakan pengguna |
+| src/ | Mesin kalibrasi, pembaca kalibrasi, perekam dua kamera, pengukuran, evaluasi |
+| tools/ | Perekam satu perangkat SBS dan ekstraksi frame; opsional |
+| docs/ | Panduan detail; mulai dari [panduan terbaru](docs/PANDUAN_UTAMA.md) |
+| data/ | Rekaman, pasangan gambar, CSV evaluasi |
+| outputs/ | CSV dan gambar keluaran pengukuran |
+| results/ | Hasil terpilih untuk laporan/pengumpulan |
+| laporan.md | Template laporan yang perlu dilengkapi |
 
-Program ini memproses **video stereo side-by-side (SBS)** dengan kamera kiri pada sisi kiri frame dan kamera kanan pada sisi kanan frame. Alur kerja: ekstraksi pasangan frame chessboard, kalibrasi stereo, rectification, disparity, rekonstruksi jarak, pengukuran 3D berbantuan klik, dan evaluasi terhadap ukuran manual. Pemrosesan memakai OpenCV dan NumPy; modul lain yang digunakan berasal dari pustaka standar Python.
+## Cara kerja dan batasan
+Program menggunakan OpenCV dan NumPy serta pustaka standar Python. Kalibrasi tiap kamera dilanjutkan kalibrasi stereo dan rectification. StereoSGBM menghasilkan disparity; matriks Q mengubahnya menjadi koordinat 3D. Kalibrasi dengan ukuran kotak dalam cm menghasilkan koordinat dalam cm.
 
-## Struktur repository
+Dua kamera dibaca berpasangan dengan grab/retrieve. Ini tidak menjamin sinkronisasi exposure; gunakan dukungan sinkronisasi lab dan tahan pose. Kamera kiri/kanan, resolusi, fokus, dan posisi relatif harus tetap antara kalibrasi dan pengukuran. Jika perangkat menghasilkan satu SBS, gunakan menu 6 dan panduan jalur tambahan.
 
-```text
-.
-├── calibrate.py                 # Kalibrasi intrinsics dan stereo dari pasangan gambar
-├── calibration_io.py            # Membaca kalibrasi NPZ atau OpenCV YAML
-├── extract.py                   # Ekstrak pasangan frame dari video SBS
-├── measure.py                   # Rectification, disparity, jarak, dan pengukuran manual
-├── requirements.txt
-├── data/
-│   ├── calibration/{left,right}/ # Frame chessboard hasil ekstraksi
-│   └── videos/                   # Video rekaman sendiri (tidak dilacak Git)
-├── contoh/                       # YAML contoh, bukan data kalibrasi pribadi
-├── outputs/                      # CSV dan bukti rectification (tidak dilacak Git)
-└── laporan.md                    # Template laporan dan evaluasi
-```
+Pengukuran masih berbantuan klik dua ujung 3D, bukan segmentasi otomatis. SPASI menjeda video, lalu klik dua titik; ESC membatalkan atau keluar. Catat label ukuran dan frame. Depth di batas siluet/permukaan polos dapat salah. Ukuran tersembunyi tidak dapat diukur. Periksa bahwa metode ini sesuai penilaian dosen.
 
-## Persiapan pengambilan data
+Garis horizontal rectification hanya panduan. Laporkan selisih y beberapa titik yang sama antara pandangan kiri/kanan. Bandingkan tinggi tubuh, dimensi objek yang terlihat, serta kedalaman dengan ukuran manual yang memiliki acuan konsisten.
 
-Untuk daftar persiapan khusus sesi kamera lab dan langkah kalibrasi, lihat [KALIBRASI.md](KALIBRASI.md).
+## Evaluasi dan pengumpulan
+Isi data/evaluation.csv dengan kolom label,manual_cm,program_cm, satu baris per pengulangan dan desimal titik. Menu 5 menghasilkan results/evaluation.md. Targetkan tiga pengulangan per dimensi; bahas setiap dimensi/jarak secara terpisah. Galat absolut = |program - manual|; galat persen = 100 x galat absolut / manual.
 
-1. Gunakan stereo camera laboratorium dan rekam pasangan kiri/kanan yang tersinkron sebagai SBS. Pastikan kiri berada di bagian kiri frame. Jika perangkat menghasilkan dua file terpisah, sesuaikan program agar membaca keduanya tersinkron—jangan menggabungkan rekaman dengan waktu berbeda.
-2. Cetak chessboard datar. Catat **jumlah sudut dalam** pada kolom dan baris serta ukur panjang sisi kotak dalam cm. Jangan menyamakan jumlah kotak dengan jumlah sudut dalam.
-3. Rekam 20–30 posisi chessboard: variasikan jarak, kemiringan, posisi tengah/tepi. Pola harus terdeteksi di kedua kamera. Hindari mengubah fokus, zoom, resolusi, atau posisi relatif kamera setelah kalibrasi.
-4. Rekam video subjek dari kepala hingga kaki sambil memegang objek. Pilih objek kaku dengan tekstur yang tampak di kedua kamera. Ukur tinggi subjek dan dimensi objek secara manual; catat metode serta titik ujung ukur.
-5. Catat kamera, resolusi per kamera, FPS, baseline (jika diketahui), ukuran papan, dan ukuran manual untuk laporan.
-
-## Instalasi dan penggunaan
-
-Python diperlukan. Instal dependensi:
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-Ekstrak setiap 20 frame sebagai pasangan gambar kiri/kanan:
-
-```powershell
-python extract.py data/videos/chessboard_sbs.mp4 --every 20
-```
-
-Kalibrasikan dengan jumlah sudut dalam dan sisi kotak yang **diukur pada papan Anda**:
-
-```powershell
-python calibrate.py --cols 9 --rows 6 --square-cm 2.5
-```
-
-Perintah di atas hanya contoh. Ganti nilainya sesuai papan nyata. Hasil kalibrasi disimpan sebagai `calibration.npz`.
-
-Jalankan pengukuran pada video SBS dengan resolusi per kamera yang sama dengan kalibrasi:
-
-```powershell
-python measure.py data/videos/subject_sbs.mp4
-```
-
-Tekan **spasi** untuk menjeda frame. Klik dua ujung ukuran pada tampilan kamera kiri. Program mengambil median depth dari patch kecil di sekitar klik, menghitung jarak 3D dalam cm, dan mencetak Z rata-rata. Ulangi untuk tinggi subjek serta panjang, lebar, dan tinggi objek yang terlihat. Tekan **ESC** untuk membatalkan pilihan titik atau keluar. CSV tercatat di `outputs/measurements.csv`; gambar rectification untuk frame terukur juga disimpan di `outputs/`.
-
-Setiap baris CSV adalah satu pasangan titik/ukuran. Catat label ukuran (misalnya `tinggi_subjek` atau `panjang_objek`), hasil ukur manual, dan kondisi pengukuran pada `laporan.md`. Ukuran yang dihasilkan adalah jarak lurus 3D antara dua titik yang diklik, bukan deteksi otomatis atau estimasi kontur. Bagian tubuh/objek yang tertutup atau tidak terlihat tidak dapat diukur.
-
-## Memeriksa rectification, disparity, dan jarak
-
-Jendela **Rectification** menampilkan gambar kiri dan kanan dengan garis bantu horizontal. Periksa ciri yang sama pada kedua gambar dan laporkan selisih koordinat vertikalnya (\(|y_L-y_R|\)) untuk beberapa korespondensi. Garis bantu sendiri tidak membuktikan rectification benar. Jendela **Disparity** membantu melihat area dengan pencocokan stereo; area tanpa tekstur, oklusi, refleksi, atau tepi siluet bisa menghasilkan depth tidak valid atau keliru.
-
-Program memakai StereoSGBM dan reproyeksi OpenCV (`Q`). Skala hasil bergantung pada satuan sisi kotak saat kalibrasi. Karena perintah kalibrasi meminta cm, jarak dan ukuran yang direkonstruksi dinyatakan dalam cm.
-
-## Evaluasi
-
-Bandingkan minimal tiga pengulangan per ukuran (dan, bila memungkinkan, pada beberapa jarak). Isi tabel di `laporan.md` dengan nilai manual, hasil program, galat absolut \(|ukur-program - ukur-manual|\), dan galat relatif \(100\times galat absolut / ukur-manual\). Laporkan rata-rata dan sebaran hasil, serta bahas faktor seperti kalibrasi, pencahayaan, tekstur, oklusi, sinkronisasi, dan ketepatan klik. Gunakan data eksperimen Anda sendiri; jangan mengisi hasil yang belum diukur.
-
-## Kalibrasi YAML contoh
-
-`contoh/stereo_calibration_abrar.yaml` dan `contoh/stereo_calibration_yuke.yaml` adalah contoh parameter dari konfigurasi kamera lain, bukan hasil kalibrasi proyek ini. Resolusi per kamera pada contoh adalah 640×480 sehingga video SBS yang cocok berukuran 1280×480. Satuan translasi tidak tercantum; gunakan hanya setelah mengonfirmasi satuan dan kecocokan perangkat, resolusi, serta konfigurasi fisiknya. Contoh penggunaan jika satuannya telah dipastikan cm:
-
-```powershell
-python measure.py data/videos/subject_sbs.mp4 --calibration contoh/stereo_calibration_yuke.yaml --yaml-unit cm
-```
-
-Untuk memenuhi tugas, lakukan dan dokumentasikan kalibrasi sendiri menggunakan chessboard. Jangan menggabungkan parameter dari dua file YAML.
-
-## Isi laporan dan pengumpulan
-
-Lengkapi `laporan.md`, tambahkan video rekaman sendiri atau tautan yang dapat diakses, gambar bukti rectification/disparity, keluaran pengukuran, serta evaluasi. Video besar dikecualikan dari Git melalui `.gitignore`; unggah ke penyimpanan yang dapat diakses dan cantumkan tautannya di laporan, atau gunakan Git LFS bila tersedia dan diizinkan. Pastikan izin orang yang terekam.
-
-**Deadline yang tercantum pada instruksi tugas:** 13 Desember 2026, pukul 23.59 WIB. Remote lokal menunjuk ke repository GitHub di bawah; status publikasi terbaru belum diverifikasi.
-
-## Mulai cepat di laboratorium
-Buka [MULAI_DI_LAB.md](MULAI_DI_LAB.md) untuk urutan perekaman, kalibrasi dan pemeriksaan sebelum mengembalikan kamera. `record_stereo.py` merekam perangkat SBS tunggal ke AVI; tekan R mulai dan Q selesai. Format keluaran kamera harus diperiksa terlebih dahulu.
-
-
-Untuk dua perangkat kamera terpisah, pilih menu 7 di `py main.py`. Ikuti [langkah pertama di lab](PERTAMA_DI_LAB.md). Script `capture_dual.py` menyimpan pasangan chessboard dan video SBS. Sinkronisasi exposure memerlukan dukungan perangkat; pembukaan dua kamera bersamaan saja belum menjaminnya.
+Lengkapi laporan.md dan ringkasan hasil di README. Video asli: belum tersedia. Video hasil: belum tersedia. Kalibrasi dan hasil nyata: belum tersedia. Data besar serta outputs diabaikan Git. Salin bukti yang dipilih dan kalibrasi pribadi ke results; cantumkan tautan video yang dapat diakses. YAML teman hanya referensi dan tidak menggantikan kalibrasi sendiri.

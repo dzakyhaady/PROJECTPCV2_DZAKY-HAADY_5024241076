@@ -1,32 +1,40 @@
-"""Menu proyek; semua perintah memakai interpreter Python yang sama."""
+"""Satu pintu masuk proyek stereo dua kamera."""
 from pathlib import Path
 import subprocess
 import sys
 ROOT=Path(__file__).resolve().parent
 
-def ask(label,default):
-    return input(f'{label} [{default}]: ').strip() or default
+def ask(label, default=None):
+    suffix=f' [{default}]' if default is not None else ''
+    while True:
+        value=input(label+suffix+': ').strip()
+        if value: return value
+        if default is not None: return default
+        print('Isi sesuai data yang benar.')
 
 def run(script,*args):
     result=subprocess.run([sys.executable,str(ROOT/script),*args],cwd=ROOT)
-    if result.returncode: print('Tahap gagal. Baca pesan di atas sebelum melanjutkan.')
+    if result.returncode: print('Tahap gagal; baca pesan di atas sebelum melanjutkan.')
+
+def capture(default):
+    run('src/capture_dual.py','--left',ask('Indeks kamera kiri','0'),'--right',ask('Indeks kamera kanan','1'),'--session',ask('Folder sesi BARU',default))
 
 while True:
-    print('\nPCV 2 — Dzaky Haady / 5024241076')
-    print('1 Rekam chessboard / latihan kamera\n2 Ekstrak gambar chessboard\n3 Kalibrasi sendiri\n4 Rekam subjek\n5 Ukur video\n6 Evaluasi hasil\n7 Buka DUA perangkat kamera / simpan chessboard / rekam video\n0 Keluar')
+    print('\nPCV 2 - Dzaky Haady / 5024241076')
+    print('1 Buka dua kamera dan ambil chessboard (S simpan, Q selesai)\n2 Kalibrasi gambar chessboard\n3 Rekam subjek (R mulai, Q selesai)\n4 Ukur video\n5 Evaluasi hasil\n6 Alat tambahan: satu perangkat SBS / ekstraksi video\n0 Keluar')
     choice=input('Pilihan: ').strip()
     if choice=='0': break
-    if choice in ('1','4'):
-        default='chessboard_sbs.avi' if choice=='1' else 'subject_sbs.avi'
-        run('record_stereo.py','--camera',ask('Indeks kamera','0'),'--out',ask('Video keluaran','data/videos/'+default))
-    elif choice=='7':
-        run('capture_dual.py','--left',ask('Indeks kamera kiri','0'),'--right',ask('Indeks kamera kanan','1'),'--session',ask('Folder sesi BARU','data/sessions/lab01'))
+    if choice=='1': capture('data/sessions/papan01')
     elif choice=='2':
-        run('extract.py',ask('Video chessboard','data/videos/chessboard_sbs.avi'),'--every',ask('Interval frame','30'))
-    elif choice=='3':
-        run('calibrate.py','--cols',ask('Jumlah sudut DALAM kolom','9'),'--rows',ask('Jumlah sudut DALAM baris','6'),'--square-cm',ask('Sisi kotak nyata (cm); WAJIB ukur','2.5'))
-    elif choice=='5':
-        run('measure.py',ask('Video subjek','data/videos/subject_sbs.avi'))
-    elif choice=='6': run('evaluate.py',ask('CSV evaluasi','data/evaluation.csv'))
+        session=ask('Folder sesi chessboard','data/sessions/papan01')
+        cols=ask('Sudut DALAM kolom'); rows=ask('Sudut DALAM baris'); square=ask('Sisi kotak yang DIUKUR (cm)')
+        run('src/calibrate.py','--left',str(Path(session)/'left'),'--right',str(Path(session)/'right'),'--cols',cols,'--rows',rows,'--square-cm',square)
+    elif choice=='3': capture('data/sessions/subjek01')
+    elif choice=='4': run('src/measure.py',ask('Video subjek','data/sessions/subjek01/stereo.avi'))
+    elif choice=='5': run('src/evaluate.py',ask('CSV evaluasi','data/evaluation.csv'))
+    elif choice=='6':
+        tool=ask('1 Rekam satu perangkat SBS, 2 Ekstrak video SBS','1')
+        if tool=='1': run('tools/record_stereo.py','--camera',ask('Indeks perangkat','0'),'--out',ask('Nama video BARU','data/videos/latihan.avi'))
+        elif tool=='2': run('tools/extract.py',ask('Video SBS'),'--out-dir',ask('Folder pasangan keluaran','data/calibration'),'--every',ask('Interval frame','30'))
+        else: print('Pilihan tidak tersedia.')
     else: print('Pilih angka yang tersedia.')
-
