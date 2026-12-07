@@ -1,6 +1,8 @@
 # Proyek 2 - Pengukuran Subjek dan Objek dengan Stereo Camera
 
-Nama: Dzaky Haady. NRP: 5024241076. Mata kuliah: Pengolahan Citra dan Video.
+Nama: Dzaky Haady
+NRP: 5024241076
+Mata kuliah: Pengolahan Citra dan Video.
 
 Repository: https://github.com/dzakyhaady/PROJECTPCV2_DZAKY-HAADY_5024241076
 
