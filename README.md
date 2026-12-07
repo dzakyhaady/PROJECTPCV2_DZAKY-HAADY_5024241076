@@ -1,3 +1,20 @@
+## Identitas, repository dan menu utama
+
+Nama: Dzaky Haady. NRP: 5024241076.
+
+Repository: https://github.com/dzakyhaady/PROJECTPCV2_DZAKY-HAADY_5024241076
+
+Jalankan dari folder yang memuat main.py:
+
+```powershell
+py -m pip install -r requirements.txt
+py main.py
+```
+
+Menu membantu merekam, mengekstrak gambar, mengkalibrasi, mengukur, dan mengevaluasi. Pengukuran masih berbantuan klik. Rekaman asli: **belum tersedia**. Hasil evaluasi nyata: **belum tersedia**. Lihat [pemeriksaan repository](docs/REVIEW_REPOSITORY.md) dan [panduan laboratorium](MULAI_DI_LAB.md).
+
+Evaluasi: isi data/evaluation.csv dengan kolom label,manual_cm,program_cm, lalu jalankan py evaluate.py data/evaluation.csv. Hasil dibuat di results/evaluation.md.
+
 # Proyek 2 — Pengukuran Subjek dan Objek dengan Stereo Camera
 
 **Mata kuliah:** Pengolahan Citra dan Video  
@@ -88,4 +105,10 @@ Untuk memenuhi tugas, lakukan dan dokumentasikan kalibrasi sendiri menggunakan c
 
 Lengkapi `laporan.md`, tambahkan video rekaman sendiri atau tautan yang dapat diakses, gambar bukti rectification/disparity, keluaran pengukuran, serta evaluasi. Video besar dikecualikan dari Git melalui `.gitignore`; unggah ke penyimpanan yang dapat diakses dan cantumkan tautannya di laporan, atau gunakan Git LFS bila tersedia dan diizinkan. Pastikan izin orang yang terekam.
 
-**Deadline yang tercantum pada instruksi tugas:** 7 Desember 2026, pukul 20.00 WIB. Repository ini belum dipublikasikan ke GitHub.
+**Deadline yang tercantum pada instruksi tugas:** 13 Desember 2026, pukul 23.59 WIB. Remote lokal menunjuk ke repository GitHub di bawah; status publikasi terbaru belum diverifikasi.
+
+## Mulai cepat di laboratorium
+Buka [MULAI_DI_LAB.md](MULAI_DI_LAB.md) untuk urutan perekaman, kalibrasi dan pemeriksaan sebelum mengembalikan kamera. `record_stereo.py` merekam perangkat SBS tunggal ke AVI; tekan R mulai dan Q selesai. Format keluaran kamera harus diperiksa terlebih dahulu.
+
+
+Untuk dua perangkat kamera terpisah, pilih menu 7 di `py main.py`. Ikuti [langkah pertama di lab](PERTAMA_DI_LAB.md). Script `capture_dual.py` menyimpan pasangan chessboard dan video SBS. Sinkronisasi exposure memerlukan dukungan perangkat; pembukaan dua kamera bersamaan saja belum menjaminnya.
