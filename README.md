@@ -3,8 +3,6 @@
 **Proyek 2 — Pengolahan Citra dan Video**  
 **Nama:** Dzaky Haady  
 **NRP:** 5024241076  
-**Bentuk pengerjaan:** individu  
-**Repository:** https://github.com/dzakyhaady/PROJECTPCV2_DZAKY-HAADY_5024241076
 
 Program mengolah video dari dua kamera menjadi estimasi kedalaman, tinggi badan, serta lebar dan tinggi objek yang dipegang dalam sentimeter. Kalibrasi dilakukan sendiri menggunakan chessboard. Pemrosesan menggunakan **OpenCV dan NumPy**, dibantu modul standar Python.
 
