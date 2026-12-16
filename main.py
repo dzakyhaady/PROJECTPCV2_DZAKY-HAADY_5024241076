@@ -49,12 +49,17 @@ def capture(default, chessboard=False):
 
 while True:
     print('\nPCV 2 - Dzaky Haady / 5024241076')
+    print('10 Tracking tubuh + kotak otomatis: kontur, ukuran, dan disparity')
     print('9 DEMO tracking: satu webcam atau dua kamera')
     print('8 LATIHAN SEKARANG: buka kamera laptop langsung (R rekam, Q selesai)')
     print('Ketik angka menu lalu tekan Enter. Kamera baru terbuka setelah menu dipilih.')
     print('1 Buka dua kamera dan ambil chessboard (S simpan, Q selesai)\n2 Kalibrasi gambar chessboard\n3 Rekam subjek (R mulai, Q selesai)\n4 Ukur video\n5 Evaluasi hasil\n6 Alat tambahan: satu perangkat SBS / ekstraksi video\n0 Keluar')
     choice=input('Pilihan: ').strip()
     if choice=='0': break
+    if choice=='10':
+        run('src/contour_height.py',ask('Video stereo','data/sessions/subjek01_2/stereo.avi'),
+            '--start-frame',ask('Mulai dari frame','0'))
+        continue
     if choice=='9':
         mode=ask('Demo: 1 = webcam laptop, 2 = stereo','1')
         if mode=='1':

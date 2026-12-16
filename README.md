@@ -6,27 +6,36 @@
 
 Program mengolah video dari dua kamera menjadi estimasi kedalaman, tinggi badan, serta lebar dan tinggi objek yang dipegang dalam sentimeter. Kalibrasi dilakukan sendiri menggunakan chessboard. Pemrosesan menggunakan **OpenCV dan NumPy**, dibantu modul standar Python.
 
-**Status:** kalibrasi dan pengukuran dataset terbaru sudah dilakukan. Pemilihan area ukur masih manual dengan drag kotak. Tautan video asli, video demonstrasi dan laporan akhir masih perlu dilengkapi. Hasil dalam README adalah hasil eksperimen yang tercatat, bukan jaminan akurasi pada semua kondisi.
+**Status:** kalibrasi dan pengukuran dataset terbaru sudah dilakukan. Pengukuran manual tetap tersedia; tracking tubuh dan kotak otomatis tersedia melalui `src/contour_height.py` dengan segmentasi manusia OpenCV DNN dan pengukuran stereo, lihat [panduan tracking](TRACKING_TINGGI.md). Acuan tinggi badan terbaru dikoreksi pengguna menjadi **179 cm**; tabel lama yang memakai 178 cm perlu dibaca sebagai hasil historis. Tautan data dan video tersedia di bawah; laporan telah diisi berdasarkan data yang tersedia, dengan keterbatasan eksperimen dinyatakan terbuka. Hasil dalam README adalah hasil eksperimen yang tercatat, bukan jaminan akurasi pada semua kondisi.
 
 ## 1. Tujuan dan data eksperimen
 
 | Data | Nilai/keterangan |
 |---|---|
-| Kamera | Dua perangkat kamera; model belum dicatat |
+| Kamera | Stereo camera milik laboratorium; merek/model tidak dicatat |
 | Resolusi per kamera | 640 × 480 piksel |
 | Format video olahan | SBS: pandangan pertama di kiri, pandangan kedua di kanan |
 | Dataset kalibrasi terbaru | `data/sessions/papan01_12`: 30 pasangan |
 | Pola kalibrasi | 9 × 6 sudut dalam |
 | Panjang sisi kotak | 2,4 cm sesuai pengukuran manual |
 | Video pengukuran terbaru | `data/sessions/subjek01_2/stereo.avi` |
-| Tinggi badan manual | 178 cm |
+| Tinggi badan manual | 179 cm (koreksi terakhir pengguna) |
 | Tinggi objek manual | 23,6 cm |
 | Lebar objek manual | 17 cm |
 | Jarak yang dilaporkan pengguna | Sekitar 260–280 cm; bukan catatan pembanding untuk setiap frame |
 
-**Video asli:** belum ada tautan publik yang dicantumkan.  
-**Video demonstrasi:** belum ada tautan yang dicantumkan.  
-**Laporan:** [laporan.md](laporan.md) masih berupa template dan perlu dilengkapi.
+## Data foto dan video
+
+| Materi | Tautan |
+|---|---|
+| Foto/frame kalibrasi | [Folder foto kalibrasi](https://drive.google.com/drive/folders/15ftZgv83ReGmCQotztRA3U5NVk6AAOwe?usp=sharing) |
+| Video sumber stereo AVI | [stereo.avi](https://drive.google.com/file/d/1UPlhYCIRjeRCQE7iW1TsZmICqrMeuzbx/view?usp=sharing) |
+| Video sumber versi MP4 | [stereo.mp4](https://drive.google.com/file/d/1TjZcQOnr4VIy3AJL39pv1lXRh0OkcxTW/view?usp=sharing) |
+| Video demonstrasi hasil tracking | [tracking.mp4](https://drive.google.com/file/d/1mHFBkh8fndh2IvWJboIsgKx2pNF7y7ky/view?usp=sharing) |
+| Laporan eksperimen | [laporan.md](laporan.md) |
+| Pemeriksaan kelengkapan tugas | [AUDIT_KELENGKAPAN.md](AUDIT_KELENGKAPAN.md) |
+
+AVI di Drive cocok dengan video lokal `subjek01_2/stereo.avi` berdasarkan MD5 `ca6d841f71c708aa1a83369a4c35e7b4`: rekaman subjek memegang objek, bukan video chessboard. MP4 dicantumkan sebagai versi yang diberikan pengguna; kesamaan frame/versinya dengan AVI belum dibandingkan. Foto chessboard disediakan pada folder terpisah. Metadata keempat tautan berhasil dibaca, tetapi izin akses tanpa login belum terverifikasi; pastikan dosen dapat membukanya.
 
 ## 2. Metode
 
@@ -34,7 +43,7 @@ Program mengolah video dari dua kamera menjadi estimasi kedalaman, tinggi badan,
 2. Deteksi sudut dalam, lalu jalankan kalibrasi tiap kamera dan kalibrasi stereo.
 3. Gunakan hasil kalibrasi untuk rectification sehingga titik yang sama berada pada baris yang hampir sama.
 4. Hitung disparity menggunakan StereoSGBM dan ubah menjadi koordinat 3D melalui matriks Q.
-5. Pengguna drag kotak pada orang atau objek. Program mengambil median kedalaman dari bagian tengah ROI, lalu memperkirakan ukuran bidang yang menghadap kamera.
+5. Mode manual memakai drag ROI dan median depth pusat. Mode otomatis memakai segmentasi manusia melalui OpenCV DNN, titik 3D kepala/kaki, serta deteksi warna/bentuk objek di sekitar tangan. Kedua mode dievaluasi terpisah.
 6. Bandingkan hasil dengan pengukuran manual dan laporkan semua pengulangan yang dianalisis.
 
 Untuk stereo horizontal yang sudah direktifikasi, kedalaman berkaitan dengan disparity melalui Z = f × B / d, dengan tanda mengikuti urutan kamera dan matriks kalibrasi. Implementasi menggunakan Q agar konsisten dengan kalibrasi. Program mendukung disparity positif atau negatif sesuai arah baseline.
@@ -43,7 +52,7 @@ Ukuran kotak dihitung dengan:
 
 $$W = \frac{w_{px} Z_{median}}{f_x}, \qquad H = \frac{h_{px} Z_{median}}{f_y}$$
 
-Bagian tengah ROI adalah area setelah margin 20% di setiap tepi. Perhitungan ini **mengasumsikan kedalaman permukaan hampir sama dan permukaan menghadap kamera**. Ini bukan pengukuran otomatis kontur, bukan panjang sisi 3D objek miring, dan tidak menghasilkan dimensi tersembunyi.
+Bagian tengah ROI adalah area setelah margin 20% di setiap tepi. Perhitungan ini **mengasumsikan kedalaman permukaan hampir sama dan permukaan menghadap kamera**. Rumus ini berlaku untuk mode ROI dan bidang muka objek. Mode otomatis mengukur tubuh dengan jarak Euclidean titik 3D kepala dan kaki; lihat [rincian metode](TRACKING_TINGGI.md). Dimensi yang tertutup tidak dihasilkan.
 
 ## 3. Bukti pengambilan dan pengolahan
 
@@ -100,20 +109,18 @@ Parameter hasil hitung ulang cocok dengan file kalibrasi yang diperiksa. Evaluas
 
 ## 5. Evaluasi tinggi badan
 
-Tinggi manual: **178 cm**.
+Tinggi manual: **179 cm**, sesuai koreksi terakhir pengguna. Hasil program lama dipertahankan; galat dihitung ulang.
 
 | Frame | Tinggi program (cm) | Galat absolut (cm) | Galat (%) |
 |---|---:|---:|---:|
-| 110 | 177,72 | 0,28 | 0,16 |
-| 121 | 180,15 | 2,15 | 1,21 |
-| 143 | 179,26 | 1,26 | 0,71 |
-| 476 | 180,07 | 2,07 | 1,16 |
+| 110 | 177.72 | 1.28 | 0.72 |
+| 121 | 180.15 | 1.15 | 0.64 |
+| 143 | 179.26 | 0.26 | 0.14 |
+| 476 | 180.07 | 1.07 | 0.60 |
 
-Rata-rata tinggi **179,30 cm**; MAE **1,44 cm**; rata-rata galat persentase absolut **0,81%**.
+Rata-rata tinggi 179.30 cm; MAE 0.94 cm; MAPE 0.53%.
 
-**Keterbatasan:** ROI frame 110, 121 dan 143 menyentuh batas bawah gambar, sehingga keterlihatan seluruh telapak kaki harus ditinjau. Hasil mendekati 178 cm tidak otomatis membuktikan pengukuran benar. Frame 476 memiliki ruang di bawah kaki. Semua empat hasil tetap ditampilkan agar evaluasi transparan.
-
-[Laporan evaluasi tubuh](results/evaluation_tubuh.md)
+ROI frame 110, 121, dan 143 menyentuh tepi bawah gambar. Hasil tersebut tetap dilaporkan, tetapi bukan bukti pengukuran seluruh tubuh yang valid. Frame 476 memiliki ruang di bawah kaki. [Evaluasi tubuh terperinci](results/evaluation_tubuh.md).
 
 ## 6. Evaluasi objek
 
@@ -146,8 +153,9 @@ Dimensi ketebalan/sisi yang tidak terlihat belum dievaluasi. Kedalaman berasal d
 Buka PowerShell di folder repository yang memuat main.py, bukan folder induknya:
 
 ```powershell
-py -m pip install -r requirements.txt
-py main.py
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py
 ```
 
 | Menu | Fungsi |
@@ -160,6 +168,7 @@ py main.py
 | 6 | Alat tambahan untuk satu perangkat SBS dan ekstraksi frame |
 | 8 | Latihan membuka/merekam satu webcam |
 | 9 | Demo tracking: pilih satu webcam atau stereo |
+| 10 | Tracking tubuh dan objek otomatis pada video rekaman |
 | 0 | Keluar |
 
 ### A. Menentukan kamera
@@ -206,6 +215,22 @@ py src/evaluate.py data/evaluation_tubuh.csv --out results/evaluation_tubuh.md
 py src/evaluate.py data/evaluation_objek_terbaru.csv --out results/evaluation_objek_terbaru.md
 ```
 
+## Tracking otomatis pada rekaman (menu 10)
+
+```powershell
+.\.venv\Scripts\python.exe src/contour_height.py data/sessions/subjek01_2/stereo.avi --calibration results/calibration_papan01_12.npz
+```
+
+Unduh AVI dari tautan di atas dan tempatkan di lokasi tersebut. Menu 10 memakai `calibration.npz` aktif; untuk checkout baru salin `results/calibration_papan01_12.npz` ke `calibration.npz`, atau gunakan perintah eksplisit di atas. Bobot PPHumanSeg sudah disertakan pada `models/`; inferensi memakai OpenCV DNN dan NumPy, tanpa framework ML lain. [Sumber dan lisensi model](models/README.md).
+
+![Contoh tracking tubuh dan kotak otomatis](docs/images/tracking_otomatis.png)
+
+Seluruh 1.008 frame diproses. Pengukuran tinggi baru tersedia pada 91 frame; 763 frame berstatus CLIPPED. Median tinggi mentah 175,60 cm, MAE 8,10 cm terhadap 179 cm. Nilai median valid terakhir 180,79 cm **bukan** bukti galat rata-rata 1,79 cm; angka terakhir ditampilkan dengan label saat frame baru tidak dapat diukur. Kotak menghasilkan estimasi pada 293 frame, dengan median sisi muka 17,79 × 22,56 cm. Median tersebut tidak mewakili galat setiap frame.
+
+- [CSV tracking lengkap](results/tracking_tubuh_objek.csv)
+- [Evaluasi tracking otomatis](results/tracking_tubuh_objek_terbaru.md)
+- [Panduan dan keterbatasan](TRACKING_TINGGI.md)
+
 ## 8. Demo tracking dan rekaman langsung
 
 **Demo satu webcam:** menu 9 → mode 1. S memilih ROI dengan drag/ENTER, C menghapus target, Q/ESC keluar. Hanya tracking dan ukuran kotak dalam piksel; tidak menghasilkan jarak atau ukuran nyata.
@@ -248,19 +273,21 @@ Pemilihan ROI menjeda pengambilan frame. Video memakai FPS nominal; durasi dapat
 | data/ | CSV pembanding; data/sessions berisi rekaman lokal dan diabaikan Git |
 | outputs/ | Hasil kerja lokal, diabaikan Git |
 | results/ | Bukti terpilih, kalibrasi dan evaluasi terbaru |
-| laporan.md | Template laporan akhir |
+| laporan.md | Laporan eksperimen berdasarkan data yang tersedia |
+| src/contour_height.py, stereo_subject.py | Tracking tubuh dan objek otomatis |
+| models/ | Bobot segmentasi dan lisensi |
 
 Panduan lama pada docs dapat memuat nomor menu/perintah sebelum perapian; gunakan README ini sebagai alur terbaru. Dataset lama tetap terpisah dari evaluasi terbaru. Jangan mencampur video dan kalibrasi dari konfigurasi berbeda.
 
 ## 11. Keterbatasan dan pekerjaan tersisa
 
-- Model kamera, FPS perangkat, metode sinkronisasi dan dokumentasi ukuran manual perlu dilengkapi.
+- Kamera adalah properti lab; FPS nominal berkas 30. Metode sinkronisasi exposure serta bukti pengukuran manual belum terdokumentasi lengkap.
 - Ketepatan kalibrasi dinilai pada data pelatihan yang sama; perlu pengujian independen untuk klaim lebih luas.
 - Tinggi tubuh pada ROI yang menyentuh tepi frame memerlukan pemeriksaan keterlihatan kaki.
 - Pengukuran bergantung pada ROI, tekstur, depth, orientasi dan asumsi permukaan menghadap kamera.
 - Belum mengevaluasi dimensi objek yang tidak terlihat dan galat jarak per frame terhadap meteran.
-- Tambahkan tautan video asli/demonstrasi yang dapat diakses serta selesaikan laporan akhir.
+- Periksa akses tautan tanpa login dan lengkapi bukti yang masih terbuka pada [audit](AUDIT_KELENGKAPAN.md).
 
 Referensi struktur alur kerja yang ditinjau: https://github.com/Christopher-5024241028/FP2PCV. Hasil eksperimen dan gambar di README ini berasal dari dataset lokal proyek Dzaky Haady.
 
-**Deadline sesuai instruksi awal:** 13 Desember 2026, pukul 23.59 WIB.
+**Deadline sesuai instruksi awal:** 7 Desember 2026, pukul 20.00 WIB.
