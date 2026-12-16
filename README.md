@@ -288,6 +288,4 @@ Panduan lama pada docs dapat memuat nomor menu/perintah sebelum perapian; gunaka
 - Belum mengevaluasi dimensi objek yang tidak terlihat dan galat jarak per frame terhadap meteran.
 - Periksa akses tautan tanpa login dan lengkapi bukti yang masih terbuka pada [audit](AUDIT_KELENGKAPAN.md).
 
-Referensi struktur alur kerja yang ditinjau: https://github.com/Christopher-5024241028/FP2PCV. Hasil eksperimen dan gambar di README ini berasal dari dataset lokal proyek Dzaky Haady.
 
-**Deadline sesuai instruksi awal:** 7 Desember 2026, pukul 20.00 WIB.
