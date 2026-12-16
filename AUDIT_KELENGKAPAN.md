@@ -1,6 +1,4 @@
-# Audit kelengkapan terhadap instruksi dosen
-
-Ditinjau pada 17 Desember 2026 berdasarkan instruksi yang diberikan pengguna, isi repository lokal, rekaman lokal dan metadata tautan Drive. Tidak ada rubrik penilaian rinci, sehingga nilai maksimal tidak dapat dijamin.
+# Audit kelengkapan terhadap instruksi 
 
 | Ketentuan | Bukti yang tersedia | Status / pekerjaan tersisa |
 |---|---|---|
